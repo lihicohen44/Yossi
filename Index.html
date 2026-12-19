@@ -2,7 +2,7 @@
 <html lang="he" dir="rtl">
 <head>
 <meta charset="utf-8">
-<title>המשימות שלי</title>
+<title>Yossi’s Tasks🩷</title>
 <meta name="claude:search" content="A mobile task board in Hebrew. Add a task by recording your voice, which is transcribed (Hebrew by default, English optional), or by typing. Tick a task to remove it from the board, with undo. Tasks are saved on the device.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
@@ -45,7 +45,7 @@ svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 </style>
 </head>
 <body>
-<header><h1>המשימות שלי</h1><span id="count"></span></header>
+<header><h1 dir="auto">Yossi’s Tasks🩷</h1><span id="count"></span></header>
 <main><ul id="list"></ul><div id="empty" class="empty" hidden><b>אין משימות פתוחות</b>לחצו על המיקרופון ודברו, או הקלידו משימה.</div></main>
 <div id="toast" role="status"><span id="tmsg"></span><button id="undo">בטל</button></div>
 <footer>
@@ -94,9 +94,16 @@ $("mic").onclick=function(){
  rec=new SR();rec.lang=lang;rec.interimResults=true;rec.continuous=false;got="";
  rec.onstart=function(){on=true;$("mic").classList.add("on");$("live").textContent="מקשיב…"};
  rec.onresult=function(e){var s="";for(var i=0;i<e.results.length;i++)s+=e.results[i][0].transcript;got=s;$("live").textContent=s};
- rec.onerror=function(e){$("live").textContent=(e.error==="not-allowed"||e.error==="service-not-allowed")?"אין הרשאה למיקרופון. אפשרו אותה בהגדרות הדפדפן, או הקלידו.":"ההקלטה נכשלה. נסו שוב או הקלידו."};
+ rec.onerror=function(e){var c=e.error,m;
+  if(c==="not-allowed"||c==="service-not-allowed")m="הדפדפן חוסם מיקרופון או זיהוי דיבור. באייפון: הגדרות ← Siri ← הכתבה (Dictation) צריכה להיות פעילה, ואז הגדרות ← Safari ← מיקרופון.";
+  else if(c==="language-not-supported")m="השפה לא נתמכת במכשיר. נסו English או הקלידו.";
+  else if(c==="no-speech")m="לא נשמע דבר. נסו שוב.";
+  else if(c==="network")m="אין חיבור לשירות זיהוי הדיבור. בדקו אינטרנט ונסו שוב.";
+  else if(c==="aborted")m="";
+  else m="ההקלטה נכשלה. נסו שוב או הקלידו.";
+  $("live").textContent=m?m+" ("+c+")":""};
  rec.onend=function(){on=false;$("mic").classList.remove("on");if(got.trim()){add(got);$("live").textContent=""}else if($("live").textContent==="מקשיב…")$("live").textContent="לא נשמע דבר. נסו שוב."};
- try{rec.start()}catch(e){}
+ try{rec.start()}catch(e){$("live").textContent="לא ניתן להתחיל הקלטה ("+e.name+"). רעננו את הדף ונסו שוב."}
 };
 render();
 })();
